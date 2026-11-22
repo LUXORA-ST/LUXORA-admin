@@ -1,0 +1,67 @@
+import type { Collection } from '#/types/collection'
+
+export const mockCollections: Collection[] = [
+  {
+    id: 'everyday-collection',
+    title: 'The Everyday Collection',
+    description:
+      'Considered shapes and easy finishes for the moments that make up your day.',
+    backgroundColor: '#F3EDE4',
+    month: 11,
+    year: 2026,
+    displayOrder: 1,
+    isActive: true,
+    createdAt: '2026-10-01T09:00:00.000Z',
+    updatedAt: '2026-10-01T09:00:00.000Z',
+  },
+  {
+    id: 'new-arrivals',
+    title: 'New Arrivals',
+    description:
+      'The latest pieces to join the LUXORA wardrobe, selected for their quiet confidence.',
+    backgroundColor: '#60394B',
+    month: 11,
+    year: 2026,
+    displayOrder: 2,
+    isActive: true,
+    createdAt: '2026-10-02T09:00:00.000Z',
+    updatedAt: '2026-10-02T09:00:00.000Z',
+  },
+  {
+    id: 'elegance-redefined',
+    title: 'Elegance Redefined',
+    description: 'Occasion-ready silhouettes with a modern point of view.',
+    backgroundColor: '#E4CACA',
+    month: 11,
+    year: 2026,
+    displayOrder: 3,
+    isActive: true,
+    createdAt: '2026-10-03T09:00:00.000Z',
+    updatedAt: '2026-10-03T09:00:00.000Z',
+  },
+  {
+    id: 'premium-picks',
+    title: 'Premium Picks',
+    description:
+      'Exceptional textures and elevated details, chosen for the LUXORA woman.',
+    backgroundColor: '#C5A36B',
+    month: 11,
+    year: 2026,
+    displayOrder: 4,
+    isActive: true,
+    createdAt: '2026-10-04T09:00:00.000Z',
+    updatedAt: '2026-10-04T09:00:00.000Z',
+  },
+  {
+    id: 'archive-edit',
+    title: 'The Archive Edit',
+    description: 'A quiet edit of pieces from earlier LUXORA releases.',
+    backgroundColor: '#EAE5DF',
+    month: 9,
+    year: 2026,
+    displayOrder: 5,
+    isActive: false,
+    createdAt: '2026-09-01T09:00:00.000Z',
+    updatedAt: '2026-09-01T09:00:00.000Z',
+  },
+]
