@@ -1,8 +1,10 @@
-import { AlertCircle, ImageOff } from 'lucide-react'
+import { useState } from 'react'
+import { AlertCircle, Eye, ImageOff } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { Link } from '@tanstack/react-router'
 import { ProductImageUploader } from '#/components/products/product-image-uploader'
+import { StorefrontPreviewDialog } from '#/components/products/preview/storefront-preview-dialog'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import {
@@ -28,11 +30,7 @@ import { Textarea } from '#/components/ui/textarea'
 import { formatNaira } from '#/lib/format-currency'
 import { productFormSchema } from '#/schemas/product-schema'
 import type { Collection } from '#/types/collection'
-import type {
-  Product,
-  ProductFormValues,
-  ProductInput,
-} from '#/types/product'
+import type { Product, ProductFormValues, ProductInput } from '#/types/product'
 
 interface ProductFormProps {
   mode: 'create' | 'edit'
@@ -84,6 +82,7 @@ export function ProductForm({
     resolver: zodResolver(productFormSchema),
     defaultValues: getDefaultValues(product, collections),
   })
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
 
   const images = form.watch('images')
   const name = form.watch('name')
@@ -101,13 +100,22 @@ export function ProductForm({
     (collection) => collection.id === collectionId,
   )
 
+  const previewCollection = selectedCollection
+    ? {
+        title: selectedCollection.title,
+        description: selectedCollection.description,
+        backgroundColor: selectedCollection.backgroundColor,
+      }
+    : undefined
+  const previewSalePrice = Number.isFinite(salePrice) ? salePrice : 0
+  const previewOriginalPrice = Number.isFinite(originalPrice)
+    ? originalPrice
+    : 0
+
   const handleSubmit = form.handleSubmit((values) => {
     const normalizedImages = values.images.map((image, index) => ({
       ...image,
-      alt:
-        index === 0
-          ? values.name
-          : `${values.name} detail ${index + 1}`,
+      alt: index === 0 ? values.name : `${values.name} detail ${index + 1}`,
     }))
     onSubmit({ ...values, images: normalizedImages })
   })
@@ -119,10 +127,7 @@ export function ProductForm({
           role="alert"
           className="flex items-start gap-2.5 rounded-lg border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-danger"
         >
-          <AlertCircle
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0"
-          />
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : null}
@@ -210,9 +215,7 @@ export function ProductForm({
                   min={0}
                   step={1}
                   placeholder="0"
-                  aria-invalid={Boolean(
-                    form.formState.errors.originalPrice,
-                  )}
+                  aria-invalid={Boolean(form.formState.errors.originalPrice)}
                   {...form.register('originalPrice', {
                     valueAsNumber: true,
                   })}
@@ -248,9 +251,7 @@ export function ProductForm({
           <Card>
             <CardHeader>
               <CardTitle>Organisation</CardTitle>
-              <CardDescription>
-                Choose where the piece appears.
-              </CardDescription>
+              <CardDescription>Choose where the piece appears.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <FormField
@@ -329,7 +330,7 @@ export function ProductForm({
             </CardContent>
           </Card>
 
-          <Card>
+          {/* <Card>
             <CardHeader>
               <CardTitle>Preview</CardTitle>
               <CardDescription>
@@ -359,9 +360,7 @@ export function ProductForm({
                     {selectedCollection?.title ?? 'No collection'}
                   </p>
                 </div>
-                <Badge
-                  tone={status === 'active' ? 'success' : 'warning'}
-                >
+                <Badge tone={status === 'active' ? 'success' : 'warning'}>
                   {status === 'active' ? 'Active' : 'Inactive'}
                 </Badge>
               </div>
@@ -371,17 +370,36 @@ export function ProductForm({
                     ? formatNaira(salePrice)
                     : '—'}
                 </span>
-                {Number.isFinite(originalPrice) &&
-                originalPrice > salePrice ? (
+                {Number.isFinite(originalPrice) && originalPrice > salePrice ? (
                   <span className="text-xs text-ink-faint line-through">
                     {formatNaira(originalPrice)}
                   </span>
                 ) : null}
-              </div>
-            </CardContent>
-          </Card>
+              </div> */}
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => setIsPreviewOpen(true)}
+              >
+                <Eye aria-hidden="true" className="size-4" />
+                Preview
+              </Button>
+            {/* </CardContent>
+          </Card> */}
         </div>
       </div>
+
+      <StorefrontPreviewDialog
+        open={isPreviewOpen}
+        onOpenChange={setIsPreviewOpen}
+        name={name}
+        salePrice={previewSalePrice}
+        originalPrice={previewOriginalPrice}
+        images={images}
+        isSoldOut={status === 'inactive'}
+        collection={previewCollection}
+      />
 
       <div className="sticky bottom-0 -mx-4 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

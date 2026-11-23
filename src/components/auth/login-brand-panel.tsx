@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Logo } from '#/components/ui/logo'
 
 const highlights = [
@@ -16,7 +16,7 @@ export function LoginBrandPanel() {
           alt=""
           className="size-full object-cover opacity-45"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/75 to-primary-strong/95" />
+        <div className="absolute inset-0 bg-linear-to-br from-primary/90 via-primary/75 to-primary-strong/95" />
       </div>
 
       <div className="relative z-10 p-10 xl:p-14">

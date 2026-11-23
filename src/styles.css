@@ -95,7 +95,8 @@
   --color-sidebar-active: var(--lux-sidebar-active);
   --color-brand-panel: var(--lux-brand-panel);
 
-  --font-display: 'Cormorant Garamond Variable', Georgia, 'Times New Roman', serif;
+  --font-display:
+    'Cormorant Garamond Variable', Georgia, 'Times New Roman', serif;
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
 
   --radius-xs: 0.375rem;
@@ -202,6 +203,60 @@
   .safe-bottom {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
+}
+
+.storefront-preview {
+  color-scheme: light;
+  --lux-background: #faf7f2;
+  --lux-background-deep: #f3ede4;
+  --lux-surface: #ffffff;
+  --lux-surface-muted: #fbf9f6;
+  --lux-border: #eae5df;
+  --lux-border-strong: #d9d1c7;
+  --lux-ink: #292524;
+  --lux-ink-muted: #70645d;
+  --lux-ink-faint: #9b9089;
+  --lux-primary: #60394b;
+  --lux-primary-strong: #4b2c3b;
+  --lux-primary-soft: #765064;
+  --lux-secondary: #c99a9a;
+  --lux-secondary-soft: #e4caca;
+  --lux-accent: #c5a36b;
+  --lux-accent-soft: #e2d0ad;
+  --lux-success: #3f6b52;
+  --lux-success-soft: #e6f0ea;
+  --lux-danger: #9f3f3f;
+  --lux-danger-soft: #f6e7e7;
+  --lux-warning: #a06b2a;
+  --lux-warning-soft: #f7eedf;
+  --color-background: #faf7f2;
+  --color-background-deep: #f3ede4;
+  --color-surface: #ffffff;
+  --color-surface-muted: #fbf9f6;
+  --color-border: #eae5df;
+  --color-border-strong: #d9d1c7;
+  --color-ink: #292524;
+  --color-ink-muted: #70645d;
+  --color-ink-faint: #9b9089;
+  --color-primary: #60394b;
+  --color-primary-strong: #4b2c3b;
+  --color-primary-soft: #765064;
+  --color-secondary: #c99a9a;
+  --color-secondary-soft: #e4caca;
+  --color-accent: #c5a36b;
+  --color-accent-soft: #e2d0ad;
+  --color-success: #3f6b52;
+  --color-success-soft: #e6f0ea;
+  --color-danger: #9f3f3f;
+  --color-danger-soft: #f6e7e7;
+  --color-warning: #a06b2a;
+  --color-warning-soft: #f7eedf;
+}
+
+.storefront-preview .product-media {
+  background:
+    radial-gradient(circle at 50% 40%, #ffffff 0%, transparent 62%),
+    var(--lux-background);
 }
 
 @keyframes luxora-shimmer {
