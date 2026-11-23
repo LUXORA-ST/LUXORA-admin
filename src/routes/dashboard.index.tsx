@@ -226,7 +226,7 @@ function DashboardOverview() {
                 </CardContent>
               </Card>
 
-              <Card className="border-dashed">
+              {/* <Card className="border-dashed">
                 <CardContent className="p-5">
                   <div className="flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
@@ -253,7 +253,7 @@ function DashboardOverview() {
                     No paid order data is shown.
                   </div>
                 </CardContent>
-              </Card>
+              </Card> */}
             </div>
           </div>
         </>
