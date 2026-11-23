@@ -24,10 +24,10 @@ export function LoginBrandPanel() {
       </div>
 
       <div className="relative z-10 p-10 xl:p-14">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-accent backdrop-blur">
+        {/* <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-accent backdrop-blur">
           <Sparkles aria-hidden="true" className="size-3.5" />
           Admin console
-        </span>
+        </span> */}
         <h1 className="mt-6 max-w-md font-display text-4xl leading-[1.08] text-white xl:text-5xl">
           The LUXORA edit, behind the scenes.
         </h1>
