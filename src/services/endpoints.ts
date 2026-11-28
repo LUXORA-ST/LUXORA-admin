@@ -14,8 +14,8 @@ export const endpoints = {
   collection: (collectionId: string) =>
     `/admin/collections/${encodeURIComponent(collectionId)}`,
   collectionReorder: '/admin/collections/reorder',
-  collectionProducts: (collectionId: string) =>
-    `/admin/collections/${encodeURIComponent(collectionId)}/products`,
+  collectionSelect: (collectionId: string) =>
+    `/admin/collections/${encodeURIComponent(collectionId)}/select`,
   settings: '/admin/settings',
   profile: '/admin/profile',
   password: '/admin/profile/password',

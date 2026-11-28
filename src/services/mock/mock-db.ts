@@ -1,3 +1,7 @@
+import {
+  getCollectionSelectionStatus,
+  getCurrentCollection,
+} from '#/lib/collection-window'
 import { ApiError } from '#/services/api-error'
 import { demoCredentials, mockAdminUser } from '#/services/mock/mock-admin'
 import { mockCollections } from '#/services/mock/mock-collections'
@@ -16,7 +20,18 @@ import type {
 import type { StoreSettings, StoreSettingsInput } from '#/types/store-settings'
 
 let products: Product[] = [...mockProducts]
-let collections: Collection[] = [...mockCollections]
+let collections: Collection[] = mockCollections.map((collection) => ({
+  ...collection,
+  selectedAt: collection.selectedAt ?? null,
+}))
+
+const seededCollection = [...collections]
+  .filter((collection) => collection.isActive)
+  .sort((left, right) => right.createdAt.localeCompare(left.createdAt))
+  .at(0)
+
+if (seededCollection) seededCollection.selectedAt = new Date().toISOString()
+
 let settings: StoreSettings = {
   ...mockSettings,
   socials: { ...mockSettings.socials },
@@ -94,10 +109,19 @@ export function getProduct(productId: string): Product {
 }
 
 export function createProduct(input: ProductInput): Product {
-  findCollection(input.collectionId)
+  const currentCollection = getCurrentCollection(collections)
+  if (!currentCollection) {
+    throw new ApiError(
+      'Select a collection before adding products.',
+      409,
+      'collection_window_closed',
+    )
+  }
+
   const timestamp = now()
   const product: Product = {
     ...input,
+    collectionId: currentCollection.id,
     id: createId('product'),
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -107,11 +131,11 @@ export function createProduct(input: ProductInput): Product {
 }
 
 export function updateProduct(productId: string, input: ProductInput): Product {
-  findCollection(input.collectionId)
   const existing = findProduct(productId)
   const updated: Product = {
     ...existing,
     ...input,
+    collectionId: existing.collectionId,
     updatedAt: now(),
   }
   products = products.map((product) =>
@@ -147,9 +171,11 @@ export function listCollections(): Collection[] {
 
 export function createCollection(input: CollectionInput): Collection {
   const timestamp = now()
+  const selection = getCollectionSelectionStatus(collections)
   const collection: Collection = {
     ...input,
     description: input.description.trim() || undefined,
+    selectedAt: selection.isOpen ? timestamp : null,
     id: createId('collection'),
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -177,6 +203,14 @@ export function updateCollection(
 
 export function deleteCollection(collectionId: string): void {
   findCollection(collectionId)
+  const currentCollection = getCurrentCollection(collections)
+  if (currentCollection?.id === collectionId) {
+    throw new ApiError(
+      'The current collection cannot be deleted.',
+      409,
+      'collection_is_current',
+    )
+  }
   const assigned = products.filter(
     (product) => product.collectionId === collectionId,
   )
@@ -187,7 +221,33 @@ export function deleteCollection(collectionId: string): void {
       'collection_not_empty',
     )
   }
-  collections = collections.filter((collection) => collection.id !== collectionId)
+  collections = collections.filter(
+    (collection) => collection.id !== collectionId,
+  )
+}
+
+export function selectCollection(collectionId: string): Collection {
+  const existing = findCollection(collectionId)
+  const selection = getCollectionSelectionStatus(collections)
+  if (!selection.isOpen) {
+    throw new ApiError(
+      'The current collection window is still open.',
+      409,
+      'collection_window_open',
+    )
+  }
+
+  const timestamp = now()
+  const updated: Collection = {
+    ...existing,
+    selectedAt: timestamp,
+    isActive: true,
+    updatedAt: timestamp,
+  }
+  collections = collections.map((collection) =>
+    collection.id === collectionId ? updated : collection,
+  )
+  return { ...updated }
 }
 
 export function reorderCollections(orderedIds: string[]): Collection[] {
@@ -199,20 +259,6 @@ export function reorderCollections(orderedIds: string[]): Collection[] {
       : { ...collection, displayOrder: nextOrder, updatedAt: now() }
   })
   return listCollections()
-}
-
-export function assignProductsToCollection(
-  collectionId: string,
-  productIds: string[],
-): void {
-  findCollection(collectionId)
-  const requested = new Set(productIds)
-  const timestamp = now()
-  products = products.map((product) =>
-    requested.has(product.id)
-      ? { ...product, collectionId, updatedAt: timestamp }
-      : product,
-  )
 }
 
 export function getSettings(): StoreSettings {
@@ -261,8 +307,9 @@ export function getDashboardSummary(): DashboardSummary {
     totalProducts: products.length,
     activeProducts: products.filter((product) => product.status === 'active')
       .length,
-    inactiveProducts: products.filter((product) => product.status === 'inactive')
-      .length,
+    inactiveProducts: products.filter(
+      (product) => product.status === 'inactive',
+    ).length,
     totalCollections: collections.length,
     activeCollections: collections.filter((collection) => collection.isActive)
       .length,

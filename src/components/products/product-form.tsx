@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { AlertCircle, Eye, ImageOff } from 'lucide-react'
+import { AlertCircle, Eye, Lock } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { Link } from '@tanstack/react-router'
 import { ProductImageUploader } from '#/components/products/product-image-uploader'
 import { StorefrontPreviewDialog } from '#/components/products/preview/storefront-preview-dialog'
-import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import {
   Card,
@@ -16,18 +15,11 @@ import {
 } from '#/components/ui/card'
 import { FormField } from '#/components/ui/form-field'
 import { Input } from '#/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select'
 import { Skeleton } from '#/components/ui/skeleton'
 import { Spinner } from '#/components/ui/spinner'
 import { Switch } from '#/components/ui/switch'
 import { Textarea } from '#/components/ui/textarea'
-import { formatNaira } from '#/lib/format-currency'
+import { formatDateTime } from '#/lib/format-date'
 import { productFormSchema } from '#/schemas/product-schema'
 import type { Collection } from '#/types/collection'
 import type { Product, ProductFormValues, ProductInput } from '#/types/product'
@@ -36,6 +28,8 @@ interface ProductFormProps {
   mode: 'create' | 'edit'
   product?: Product
   collections: Collection[]
+  lockedCollectionId?: string
+  collectionWindowEndsAt?: string
   formId?: string
   onSubmit: (values: ProductInput) => void
   isSubmitting: boolean
@@ -45,6 +39,7 @@ interface ProductFormProps {
 function getDefaultValues(
   product: Product | undefined,
   collections: Collection[],
+  lockedCollectionId: string | undefined,
 ): ProductFormValues {
   if (product) {
     return {
@@ -58,12 +53,14 @@ function getDefaultValues(
     }
   }
 
+  const defaultCollectionId = collections.length > 0 ? collections[0].id : ''
+
   return {
     name: '',
     description: '',
     salePrice: 0,
     originalPrice: 0,
-    collectionId: collections[0]?.id ?? '',
+    collectionId: lockedCollectionId ?? defaultCollectionId,
     status: 'active',
     images: [],
   }
@@ -73,6 +70,8 @@ export function ProductForm({
   mode,
   product,
   collections,
+  lockedCollectionId,
+  collectionWindowEndsAt,
   formId = 'product-form',
   onSubmit,
   isSubmitting,
@@ -80,7 +79,7 @@ export function ProductForm({
 }: ProductFormProps) {
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
-    defaultValues: getDefaultValues(product, collections),
+    defaultValues: getDefaultValues(product, collections, lockedCollectionId),
   })
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
 
@@ -258,50 +257,37 @@ export function ProductForm({
                 label="Collection"
                 htmlFor="product-collection"
                 error={form.formState.errors.collectionId?.message}
+                description={
+                  mode === 'create'
+                    ? 'Locked to the active two-week collection.'
+                    : 'Products stay in the collection they were uploaded to.'
+                }
                 required
               >
-                {collections.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-border bg-background-deep/50 p-3 text-xs leading-5 text-ink-muted">
-                    Create a collection before adding products.{' '}
-                    <Link
-                      to="/dashboard/collections"
-                      search={{ create: '1' }}
-                      className="font-semibold text-primary hover:underline"
-                    >
-                      Create one
-                    </Link>
+                <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-background-deep/40 p-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">
+                      {selectedCollection?.title ?? 'No collection selected'}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-5 text-ink-muted">
+                      {mode === 'create' && collectionWindowEndsAt
+                        ? `Uploads close ${formatDateTime(
+                            collectionWindowEndsAt,
+                          )}.`
+                        : (selectedCollection?.description ??
+                          'This product keeps its original collection.')}
+                    </p>
                   </div>
-                ) : (
-                  <Controller
-                    control={form.control}
-                    name="collectionId"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger
-                          id="product-collection"
-                          aria-invalid={Boolean(
-                            form.formState.errors.collectionId,
-                          )}
-                        >
-                          <SelectValue placeholder="Choose a collection" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {collections.map((collection) => (
-                            <SelectItem
-                              key={collection.id}
-                              value={collection.id}
-                            >
-                              {collection.title}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
+                  <Lock
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-ink-faint"
                   />
-                )}
+                </div>
+                <input
+                  id="product-collection"
+                  type="hidden"
+                  {...form.register('collectionId')}
+                />
               </FormField>
 
               <Controller
@@ -330,52 +316,14 @@ export function ProductForm({
             </CardContent>
           </Card>
 
-          {/* <Card>
+          <Card>
             <CardHeader>
               <CardTitle>Preview</CardTitle>
               <CardDescription>
-                A quick look at the product card.
+                See the exact storefront card before saving.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="aspect-[4/5] overflow-hidden rounded-lg border border-border bg-background-deep">
-                {images[0] ? (
-                  <img
-                    src={images[0].url}
-                    alt={images[0].alt || name || 'Product cover'}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center text-ink-faint">
-                    <ImageOff aria-hidden="true" className="size-6" />
-                  </div>
-                )}
-              </div>
-              <div className="mt-3 flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink">
-                    {name.trim() || 'Untitled product'}
-                  </p>
-                  <p className="mt-0.5 truncate text-xs text-ink-muted">
-                    {selectedCollection?.title ?? 'No collection'}
-                  </p>
-                </div>
-                <Badge tone={status === 'active' ? 'success' : 'warning'}>
-                  {status === 'active' ? 'Active' : 'Inactive'}
-                </Badge>
-              </div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-display text-xl text-ink">
-                  {Number.isFinite(salePrice) && salePrice > 0
-                    ? formatNaira(salePrice)
-                    : '—'}
-                </span>
-                {Number.isFinite(originalPrice) && originalPrice > salePrice ? (
-                  <span className="text-xs text-ink-faint line-through">
-                    {formatNaira(originalPrice)}
-                  </span>
-                ) : null}
-              </div> */}
               <Button
                 type="button"
                 variant="outline"
@@ -383,10 +331,10 @@ export function ProductForm({
                 onClick={() => setIsPreviewOpen(true)}
               >
                 <Eye aria-hidden="true" className="size-4" />
-                Preview
+                Preview product
               </Button>
-            {/* </CardContent>
-          </Card> */}
+            </CardContent>
+          </Card>
         </div>
       </div>
 

@@ -1,7 +1,6 @@
 import type { ZodType } from 'zod'
 import { z } from 'zod'
 import {
-  assignProductsSchema,
   collectionFormSchema,
   collectionReorderSchema,
   collectionSchema,
@@ -20,10 +19,13 @@ import {
   storeSettingsFormSchema,
   storeSettingsSchema,
 } from '#/schemas/store-settings-schema'
-import { adminUserSchema, passwordUpdateInputSchema, profileFormSchema } from '#/schemas/auth-schema'
+import {
+  adminUserSchema,
+  passwordUpdateInputSchema,
+  profileFormSchema,
+} from '#/schemas/auth-schema'
 import { ApiError } from '#/services/api-error'
 import {
-  assignProductsToCollection,
   changeAdminPassword,
   createCollection,
   createProduct,
@@ -36,6 +38,7 @@ import {
   listCollections,
   listProducts,
   reorderCollections,
+  selectCollection,
   updateAdminProfile,
   updateCollection,
   updateProduct,
@@ -170,13 +173,11 @@ export async function handleMockRequest<T>(
   if (
     segments[1] === 'collections' &&
     segments[2] &&
-    segments[3] === 'products' &&
+    segments[3] === 'select' &&
     method === 'POST'
   ) {
     const collectionId = decodeSegment(segments[2])
-    const input = parseBody(assignProductsSchema, options.body)
-    assignProductsToCollection(collectionId, input.productIds)
-    return schema.parse({ success: true })
+    return schema.parse(selectCollection(collectionId))
   }
 
   if (segments[1] === 'collections' && segments[2] && segments.length === 3) {

@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '#/hooks/queries/query-keys'
 import {
-  assignProductsToCollection,
   createCollection,
   deleteCollection,
   reorderCollections,
+  selectCollection,
   updateCollection,
 } from '#/services/collections-service'
 import type { CollectionInput } from '#/types/collection'
@@ -66,22 +66,10 @@ export function useReorderCollectionsMutation() {
   })
 }
 
-export function useAssignProductsMutation() {
-  const queryClient = useQueryClient()
+export function useSelectCollectionMutation() {
   const invalidate = useInvalidateCollections()
   return useMutation({
-    mutationFn: ({
-      collectionId,
-      productIds,
-    }: {
-      collectionId: string
-      productIds: string[]
-    }) => assignProductsToCollection(collectionId, productIds),
-    onSuccess: () => {
-      invalidate()
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.products.all,
-      })
-    },
+    mutationFn: selectCollection,
+    onSuccess: () => invalidate(),
   })
 }

@@ -9,6 +9,7 @@ export const collectionSchema = z.object({
   year: z.number().int().min(2000),
   displayOrder: z.number().int().min(0),
   isActive: z.boolean(),
+  selectedAt: z.string().nullable(),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
 })
@@ -45,8 +46,4 @@ export const collectionFormSchema = z.object({
 
 export const collectionReorderSchema = z.object({
   orderedIds: z.array(z.string().min(1)).min(1),
-})
-
-export const assignProductsSchema = z.object({
-  productIds: z.array(z.string().min(1)),
 })

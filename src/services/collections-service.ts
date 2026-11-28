@@ -7,9 +7,7 @@ import type { Collection, CollectionInput } from '#/types/collection'
 
 const collectionListSchema = z.array(collectionSchema)
 
-export function fetchCollections(
-  signal?: AbortSignal,
-): Promise<Collection[]> {
+export function fetchCollections(signal?: AbortSignal): Promise<Collection[]> {
   return apiRequest(endpoints.collections, collectionListSchema, { signal })
 }
 
@@ -47,16 +45,12 @@ export function reorderCollections(
   })
 }
 
-export function assignProductsToCollection(
-  collectionId: string,
-  productIds: string[],
-): Promise<{ success: true }> {
+export function selectCollection(collectionId: string): Promise<Collection> {
   return apiRequest(
-    endpoints.collectionProducts(collectionId),
-    mutationResultSchema,
+    endpoints.collectionSelect(collectionId),
+    collectionSchema,
     {
       method: 'POST',
-      body: { productIds },
     },
   )
 }

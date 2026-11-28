@@ -2,18 +2,15 @@ import {
   CheckCircle2,
   EyeOff,
   Layers,
-  MessageCircle,
   Package,
   Plus,
   Settings,
-  ShoppingBag,
 } from 'lucide-react'
 import { Link, createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { DashboardSkeleton } from '#/components/dashboard/dashboard-skeleton'
 import { RecentProducts } from '#/components/dashboard/recent-products'
 import { StatCard } from '#/components/dashboard/stat-card'
 import { PageHeader } from '#/components/layout/page-header'
-import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import {
   Card,

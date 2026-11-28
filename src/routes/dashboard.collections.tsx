@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Layers, Plus } from 'lucide-react'
-import {
-  Link,
-  createFileRoute,
-  useNavigate,
-} from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
-import { AssignProductsSheet } from '#/components/collections/assign-products-sheet'
 import { CollectionCard } from '#/components/collections/collection-card'
 import { CollectionFormDialog } from '#/components/collections/collection-form-dialog'
+import { CollectionWindowBanner } from '#/components/collections/collection-window-banner'
 import { CollectionsSkeleton } from '#/components/collections/collections-skeleton'
 import { PageHeader } from '#/components/layout/page-header'
 import { Button } from '#/components/ui/button'
@@ -16,13 +12,14 @@ import { ConfirmDialog } from '#/components/ui/confirm-dialog'
 import { EmptyState } from '#/components/ui/empty-state'
 import { ErrorState } from '#/components/ui/error-state'
 import { useToast } from '#/components/ui/toast'
+import { useCollectionWindow } from '#/hooks/use-collection-window'
 import { useCollectionsQuery } from '#/hooks/queries/collection-queries'
 import { useProductsQuery } from '#/hooks/queries/product-queries'
 import {
-  useAssignProductsMutation,
   useCreateCollectionMutation,
   useDeleteCollectionMutation,
   useReorderCollectionsMutation,
+  useSelectCollectionMutation,
   useUpdateCollectionMutation,
 } from '#/hooks/mutations/collection-mutations'
 import { getErrorMessage } from '#/lib/get-error-message'
@@ -64,7 +61,6 @@ function CollectionsPage() {
     Collection | undefined
   >()
   const [deleteTarget, setDeleteTarget] = useState<Collection | null>(null)
-  const [assignTarget, setAssignTarget] = useState<Collection | null>(null)
 
   const collectionsQuery = useCollectionsQuery()
   const productsQuery = useProductsQuery({ page: 1, pageSize: 100 })
@@ -72,7 +68,7 @@ function CollectionsPage() {
   const updateMutation = useUpdateCollectionMutation()
   const deleteMutation = useDeleteCollectionMutation()
   const reorderMutation = useReorderCollectionsMutation()
-  const assignMutation = useAssignProductsMutation()
+  const selectMutation = useSelectCollectionMutation()
 
   useEffect(() => {
     if (search.create !== '1') return
@@ -86,6 +82,8 @@ function CollectionsPage() {
   }, [search.create, navigate])
 
   const collections = collectionsQuery.data ?? []
+  const collectionWindow = useCollectionWindow(collections)
+  const selectionStatus = collectionWindow.status
   const products = productsQuery.data?.items ?? []
   const nextOrder =
     collections.reduce(
@@ -146,7 +144,9 @@ function CollectionsPage() {
         setFormOpen(false)
         toast({
           title: 'Collection created',
-          description: `${collection.title} is ready for products.`,
+          description: collection.selectedAt
+            ? `${collection.title} is now collecting products.`
+            : `${collection.title} is ready. Select it when the current window ends.`,
           variant: 'success',
         })
       },
@@ -190,7 +190,8 @@ function CollectionsPage() {
   const handleReorder = (collection: Collection, direction: -1 | 1) => {
     const index = collections.findIndex((item) => item.id === collection.id)
     const targetIndex = index + direction
-    if (index < 0 || targetIndex < 0 || targetIndex >= collections.length) return
+    if (index < 0 || targetIndex < 0 || targetIndex >= collections.length)
+      return
 
     const reordered = [...collections]
     const [moved] = reordered.splice(index, 1)
@@ -239,38 +240,30 @@ function CollectionsPage() {
     })
   }
 
-  const handleAssign = (productIds: string[]) => {
-    if (!assignTarget) return
-    const collection = assignTarget
-    assignMutation.mutate(
-      { collectionId: collection.id, productIds },
-      {
-        onSuccess: () => {
-          setAssignTarget(null)
-          toast({
-            title: 'Products assigned',
-            description: `${productIds.length} product${
-              productIds.length === 1 ? '' : 's'
-            } moved to ${collection.title}.`,
-            variant: 'success',
-          })
-        },
-        onError: (error) => {
-          toast({
-            title: 'Could not assign products',
-            description: getErrorMessage(error),
-            variant: 'error',
-          })
-        },
+  const handleSelect = (collection: Collection) => {
+    selectMutation.mutate(collection.id, {
+      onSuccess: (selected) => {
+        toast({
+          title: 'Collection selected',
+          description: `${selected.title} is collecting products for the next two weeks.`,
+          variant: 'success',
+        })
       },
-    )
+      onError: (error) => {
+        toast({
+          title: 'Could not select collection',
+          description: getErrorMessage(error),
+          variant: 'error',
+        })
+      },
+    })
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Collections"
-        description="Curate the edits that give the storefront its rhythm. Drag-free ordering keeps the sequence intentional."
+        description="Select one collection for each two-week cycle. Every product uploaded during that window joins it automatically."
         actions={
           <Button onClick={openCreate}>
             <Plus aria-hidden="true" className="size-4" />
@@ -278,6 +271,12 @@ function CollectionsPage() {
           </Button>
         }
       />
+
+      {!collectionsQuery.isPending &&
+      !collectionsQuery.isError &&
+      collections.length > 0 ? (
+        <CollectionWindowBanner status={selectionStatus} />
+      ) : null}
 
       {collectionsQuery.isPending ? (
         <CollectionsSkeleton />
@@ -331,14 +330,24 @@ function CollectionsPage() {
                   (updateMutation.isPending &&
                     updateMutation.variables.collectionId === collection.id)
                 }
+                isCurrent={
+                  selectionStatus.currentCollection?.id === collection.id
+                }
+                selectionOpen={selectionStatus.isOpen}
+                selectionOpensAt={selectionStatus.nextSelectionAt}
+                windowEndsAt={selectionStatus.window.endsAt}
+                isSelecting={
+                  selectMutation.isPending &&
+                  selectMutation.variables === collection.id
+                }
                 onEdit={() => openEdit(collection)}
-                onAssign={() => setAssignTarget(collection)}
                 onDelete={() => setDeleteTarget(collection)}
                 onMoveUp={() => handleReorder(collection, -1)}
                 onMoveDown={() => handleReorder(collection, 1)}
                 onToggleActive={(isActive) =>
                   handleToggleActive(collection, isActive)
                 }
+                onSelect={() => handleSelect(collection)}
               />
             ))}
           </div>
@@ -389,17 +398,6 @@ function CollectionsPage() {
                 : undefined
             : undefined
         }
-      />
-
-      <AssignProductsSheet
-        open={Boolean(assignTarget)}
-        onOpenChange={(open) => {
-          if (!open) setAssignTarget(null)
-        }}
-        collection={assignTarget}
-        products={products}
-        isSubmitting={assignMutation.isPending}
-        onAssign={handleAssign}
       />
 
       <ConfirmDialog

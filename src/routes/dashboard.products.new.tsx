@@ -1,9 +1,5 @@
-import { Layers, Plus } from 'lucide-react'
-import {
-  Link,
-  createFileRoute,
-  useNavigate,
-} from '@tanstack/react-router'
+import { CalendarClock, Layers, Plus } from 'lucide-react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { PageHeader } from '#/components/layout/page-header'
 import {
   ProductForm,
@@ -13,6 +9,7 @@ import { Button } from '#/components/ui/button'
 import { EmptyState } from '#/components/ui/empty-state'
 import { ErrorState } from '#/components/ui/error-state'
 import { useToast } from '#/components/ui/toast'
+import { useCollectionWindow } from '#/hooks/use-collection-window'
 import { useCollectionsQuery } from '#/hooks/queries/collection-queries'
 import { useCreateProductMutation } from '#/hooks/mutations/product-mutations'
 import { getErrorMessage } from '#/lib/get-error-message'
@@ -54,6 +51,8 @@ function NewProductPage() {
   }
 
   const collections = collectionsQuery.data ?? []
+  const collectionWindow = useCollectionWindow(collections)
+  const currentCollection = collectionWindow.status.currentCollection
 
   return (
     <div className="space-y-6">
@@ -89,10 +88,23 @@ function NewProductPage() {
             </Button>
           }
         />
+      ) : !currentCollection ? (
+        <EmptyState
+          icon={CalendarClock}
+          title="Select a collection first"
+          description="The two-week collection window has ended. Select a collection before adding new products."
+          action={
+            <Button asChild>
+              <Link to="/dashboard/collections">Choose collection</Link>
+            </Button>
+          }
+        />
       ) : (
         <ProductForm
           mode="create"
           collections={collections}
+          lockedCollectionId={currentCollection.id}
+          collectionWindowEndsAt={collectionWindow.status.window.endsAt?.toISOString()}
           onSubmit={handleSubmit}
           isSubmitting={createMutation.isPending}
           error={
