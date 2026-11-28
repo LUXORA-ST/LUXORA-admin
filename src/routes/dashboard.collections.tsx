@@ -18,7 +18,6 @@ import { useProductsQuery } from '#/hooks/queries/product-queries'
 import {
   useCreateCollectionMutation,
   useDeleteCollectionMutation,
-  useReorderCollectionsMutation,
   useSelectCollectionMutation,
   useUpdateCollectionMutation,
 } from '#/hooks/mutations/collection-mutations'
@@ -67,7 +66,6 @@ function CollectionsPage() {
   const createMutation = useCreateCollectionMutation()
   const updateMutation = useUpdateCollectionMutation()
   const deleteMutation = useDeleteCollectionMutation()
-  const reorderMutation = useReorderCollectionsMutation()
   const selectMutation = useSelectCollectionMutation()
 
   useEffect(() => {
@@ -187,37 +185,6 @@ function CollectionsPage() {
     )
   }
 
-  const handleReorder = (collection: Collection, direction: -1 | 1) => {
-    const index = collections.findIndex((item) => item.id === collection.id)
-    const targetIndex = index + direction
-    if (index < 0 || targetIndex < 0 || targetIndex >= collections.length)
-      return
-
-    const reordered = [...collections]
-    const [moved] = reordered.splice(index, 1)
-    reordered.splice(targetIndex, 0, moved)
-
-    reorderMutation.mutate(
-      reordered.map((item) => item.id),
-      {
-        onSuccess: () => {
-          toast({
-            title: 'Order updated',
-            description: 'The collection order has been saved.',
-            variant: 'success',
-          })
-        },
-        onError: (error) => {
-          toast({
-            title: 'Could not reorder collections',
-            description: getErrorMessage(error),
-            variant: 'error',
-          })
-        },
-      },
-    )
-  }
-
   const handleDelete = () => {
     if (!deleteTarget) return
     const collection = deleteTarget
@@ -318,17 +285,14 @@ function CollectionsPage() {
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {collections.map((collection, index) => (
+            {collections.map((collection) => (
               <CollectionCard
                 key={collection.id}
                 collection={collection}
                 productCount={productCounts.get(collection.id) ?? 0}
-                isFirst={index === 0}
-                isLast={index === collections.length - 1}
                 isUpdating={
-                  reorderMutation.isPending ||
-                  (updateMutation.isPending &&
-                    updateMutation.variables.collectionId === collection.id)
+                  updateMutation.isPending &&
+                  updateMutation.variables.collectionId === collection.id
                 }
                 isCurrent={
                   selectionStatus.currentCollection?.id === collection.id
@@ -342,8 +306,6 @@ function CollectionsPage() {
                 }
                 onEdit={() => openEdit(collection)}
                 onDelete={() => setDeleteTarget(collection)}
-                onMoveUp={() => handleReorder(collection, -1)}
-                onMoveDown={() => handleReorder(collection, 1)}
                 onToggleActive={(isActive) =>
                   handleToggleActive(collection, isActive)
                 }

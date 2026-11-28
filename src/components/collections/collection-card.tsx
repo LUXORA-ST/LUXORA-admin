@@ -1,11 +1,4 @@
-import {
-  CalendarCheck,
-  CalendarClock,
-  ChevronDown,
-  ChevronUp,
-  Pencil,
-  Trash2,
-} from 'lucide-react'
+import { CalendarCheck, CalendarClock, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
 import { IconButton } from '#/components/ui/icon-button'
@@ -18,8 +11,6 @@ import type { Collection } from '#/types/collection'
 interface CollectionCardProps {
   collection: Collection
   productCount: number
-  isFirst: boolean
-  isLast: boolean
   isUpdating: boolean
   isCurrent: boolean
   selectionOpen: boolean
@@ -28,8 +19,6 @@ interface CollectionCardProps {
   isSelecting: boolean
   onEdit: () => void
   onDelete: () => void
-  onMoveUp: () => void
-  onMoveDown: () => void
   onToggleActive: (isActive: boolean) => void
   onSelect: () => void
 }
@@ -37,8 +26,6 @@ interface CollectionCardProps {
 export function CollectionCard({
   collection,
   productCount,
-  isFirst,
-  isLast,
   isUpdating,
   isCurrent,
   selectionOpen,
@@ -47,8 +34,6 @@ export function CollectionCard({
   isSelecting,
   onEdit,
   onDelete,
-  onMoveUp,
-  onMoveDown,
   onToggleActive,
   onSelect,
 }: CollectionCardProps) {
@@ -166,24 +151,6 @@ export function CollectionCard({
             Edit
           </Button>
           <div className="ml-auto flex items-center gap-0.5">
-            <IconButton
-              label={`Move ${collection.title} up`}
-              variant="ghost"
-              size="icon-sm"
-              onClick={onMoveUp}
-              disabled={isFirst || isUpdating}
-            >
-              <ChevronUp aria-hidden="true" className="size-4" />
-            </IconButton>
-            <IconButton
-              label={`Move ${collection.title} down`}
-              variant="ghost"
-              size="icon-sm"
-              onClick={onMoveDown}
-              disabled={isLast || isUpdating}
-            >
-              <ChevronDown aria-hidden="true" className="size-4" />
-            </IconButton>
             <IconButton
               label={`Delete ${collection.title}`}
               variant="ghost"

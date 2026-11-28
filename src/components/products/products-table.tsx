@@ -28,11 +28,6 @@ function PriceCell({ product }: { product: Product }) {
   return (
     <div>
       <p className="font-semibold text-ink">{formatNaira(product.salePrice)}</p>
-      {product.originalPrice > product.salePrice ? (
-        <p className="text-xs text-ink-faint line-through">
-          {formatNaira(product.originalPrice)}
-        </p>
-      ) : null}
     </div>
   )
 }
