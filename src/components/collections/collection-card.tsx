@@ -107,14 +107,6 @@ export function CollectionCard({
               Products
             </p>
           </div>
-          <div className="rounded-lg bg-background-deep/60 p-3">
-            <p className="font-display text-xl leading-none text-ink">
-              {collection.displayOrder}
-            </p>
-            <p className="mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-              Display order
-            </p>
-          </div>
         </div>
 
         {isCurrent && windowEndsAt ? (
