@@ -7,7 +7,7 @@ import type { ProductImage } from '#/types/product'
 const uploadSchema = z.object({
   id: z.string().min(1),
   url: z.string().min(1),
-  alt: z.string().optional(),
+  alt: z.string().nullable().optional(),
 })
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
