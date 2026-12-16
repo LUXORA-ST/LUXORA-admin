@@ -5,7 +5,7 @@ import { sessionQueryOptions } from '#/hooks/queries/auth-queries'
 
 const loginSearchSchema = z.object({
   redirect: z.string().optional(),
-  expired: z.literal('1').optional(),
+  expired: z.literal(1).optional(),
 })
 
 function getSafeRedirect(value: string | undefined): string {
@@ -36,7 +36,7 @@ function LoginRoute() {
   return (
     <LoginPage
       redirectTo={getSafeRedirect(search.redirect)}
-      expired={search.expired === '1'}
+      expired={search.expired === 1}
     />
   )
 }

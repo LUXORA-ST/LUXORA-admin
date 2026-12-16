@@ -81,7 +81,7 @@ function NewProductPage() {
           description="Every product belongs to a collection. Create one, then come back to add the piece."
           action={
             <Button asChild>
-              <Link to="/dashboard/collections" search={{ create: '1' }}>
+              <Link to="/dashboard/collections" search={{ create: 1 }}>
                 <Plus aria-hidden="true" className="size-4" />
                 Create collection
               </Link>

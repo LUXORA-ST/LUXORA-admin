@@ -72,7 +72,7 @@ function DashboardOverview() {
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/dashboard/collections" search={{ create: '1' }}>
+              <Link to="/dashboard/collections" search={{ create: 1 }}>
                 <Layers aria-hidden="true" className="size-4" />
                 New collection
               </Link>
@@ -149,7 +149,7 @@ function DashboardOverview() {
                     variant="outline"
                     className="w-full justify-start"
                   >
-                    <Link to="/dashboard/collections" search={{ create: '1' }}>
+                    <Link to="/dashboard/collections" search={{ create: 1 }}>
                       <Layers aria-hidden="true" className="size-4" />
                       Create a collection
                     </Link>

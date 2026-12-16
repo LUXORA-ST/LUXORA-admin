@@ -4,7 +4,7 @@ import {
   Layers,
   LogOut,
   Package,
-  ShoppingBag,
+  // ShoppingBag,
   Store,
   UserRound,
 } from 'lucide-react'
@@ -56,7 +56,7 @@ const navGroups: NavGroup[] = [
       },
       { title: 'Products', to: '/dashboard/products', icon: Package },
       { title: 'Collections', to: '/dashboard/collections', icon: Layers },
-      { title: 'Orders', icon: ShoppingBag, disabled: true },
+      // { title: 'Orders', icon: ShoppingBag, disabled: true },
     ],
   },
   {
