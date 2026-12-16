@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { env } from '#/lib/env'
-import { ApiError } from '#/services/api-error'
+import { ApiError, parseApiErrorResponse } from '#/services/api-error'
 import { mockDelay } from '#/services/mock/mock-delay'
 import type { ProductImage } from '#/types/product'
 
@@ -27,11 +27,7 @@ function validateFile(file: File): void {
     )
   }
   if (file.size > MAX_FILE_SIZE) {
-    throw new ApiError(
-      'Images must be 5MB or smaller.',
-      422,
-      'file_too_large',
-    )
+    throw new ApiError('Images must be 5MB or smaller.', 422, 'file_too_large')
   }
 }
 
@@ -74,7 +70,7 @@ export async function uploadImage(file: File): Promise<ProductImage> {
   }
 
   if (!response.ok) {
-    throw new ApiError('Could not upload the image.', response.status)
+    throw await parseApiErrorResponse(response)
   }
 
   const payload: unknown = await response.json()

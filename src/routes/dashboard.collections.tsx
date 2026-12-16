@@ -270,8 +270,7 @@ function CollectionsPage() {
           {productsQuery.isError ? (
             <div className="flex flex-col gap-2 rounded-lg border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
               <span>
-                Product counts could not be loaded. Assignment details may be
-                incomplete.
+                Product counts could not be loaded.  {getErrorMessage(productsQuery.error)}
               </span>
               <Button
                 variant="ghost"
