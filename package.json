@@ -6,7 +6,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "vite dev --port 8989",
     "generate-routes": "vite build",
     "build": "vite build",
     "preview": "vite preview",

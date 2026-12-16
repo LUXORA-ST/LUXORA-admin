@@ -12,7 +12,7 @@ export type BadgeTone =
 
 const toneClasses: Record<BadgeTone, string> = {
   neutral: 'bg-background-deep text-ink-muted',
-  primary: 'bg-primary/10 text-primary',
+  primary: 'bg-primary/10 text-accent',
   success: 'bg-success-soft text-success',
   warning: 'bg-warning-soft text-warning',
   danger: 'bg-danger-soft text-danger',
