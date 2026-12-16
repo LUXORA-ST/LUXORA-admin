@@ -14,6 +14,6 @@ const baseUrl = values.VITE_API_BASE_URL?.trim().replace(/\/+$/, '') ?? ''
 export const env = {
   apiMode: values.VITE_API_MODE ?? (baseUrl ? 'live' : 'mock'),
   apiBaseUrl: baseUrl,
-  demoEmail: values.VITE_ADMIN_DEMO_EMAIL?.trim() || 'admin@luxora.ng',
-  demoPassword: values.VITE_ADMIN_DEMO_PASSWORD || 'LuxoraAdmin2026!',
+  demoEmail: values.VITE_ADMIN_DEMO_EMAIL?.trim() || '',
+  demoPassword: values.VITE_ADMIN_DEMO_PASSWORD || '',
 } as const
