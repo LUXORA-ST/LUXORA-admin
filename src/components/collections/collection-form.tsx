@@ -107,18 +107,12 @@ export function CollectionForm({
           role="alert"
           className="flex items-start gap-2.5 rounded-lg border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-danger"
         >
-          <AlertCircle
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0"
-          />
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : null}
 
-      <div
-        className="rounded-xl p-5"
-        style={{ backgroundColor }}
-      >
+      <div className="rounded-xl p-5" style={{ backgroundColor }}>
         <p
           className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] opacity-70"
           style={{ color: textColor }}
@@ -244,24 +238,6 @@ export function CollectionForm({
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label="Display order"
-          htmlFor="collection-order"
-          error={form.formState.errors.displayOrder?.message}
-          description="Lower numbers appear first."
-          required
-        >
-          <Input
-            id="collection-order"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={1}
-            aria-invalid={Boolean(form.formState.errors.displayOrder)}
-            {...form.register('displayOrder', { valueAsNumber: true })}
-          />
-        </FormField>
-
         <Controller
           control={form.control}
           name="isActive"
