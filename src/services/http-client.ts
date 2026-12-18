@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod'
 import { env } from '#/lib/env'
-import { ApiError } from '#/services/api-error'
+import { ApiError, parseApiErrorResponse } from '#/services/api-error'
 import { handleMockRequest } from '#/services/mock/mock-router'
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
@@ -28,40 +28,6 @@ function buildQuery(query?: QueryParams): string {
 
   const serialized = params.toString()
   return serialized ? `?${serialized}` : ''
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-async function parseApiError(response: Response): Promise<ApiError> {
-  let message = response.statusText || 'The request could not be completed.'
-  let code = 'request_failed'
-
-  let payload: unknown = null
-  try {
-    payload = await response.json()
-  } catch {
-    payload = null
-  }
-
-  const details = payload
-
-  if (isRecord(payload)) {
-    if (typeof payload.code === 'string') code = payload.code
-    const detail = payload.detail
-
-    if (typeof detail === 'string' && detail.trim()) {
-      message = detail
-    } else if (Array.isArray(detail) && detail.length > 0) {
-      const first = detail[0]
-      if (isRecord(first) && typeof first.msg === 'string') {
-        message = first.msg
-      }
-    }
-  }
-
-  return new ApiError(message, response.status, code, details)
 }
 
 export async function apiRequest<T>(
@@ -109,7 +75,7 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    throw await parseApiError(response)
+    throw await parseApiErrorResponse(response)
   }
 
   const payload: unknown = await response.json()

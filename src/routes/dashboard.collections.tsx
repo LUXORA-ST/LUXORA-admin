@@ -25,7 +25,7 @@ import { getErrorMessage } from '#/lib/get-error-message'
 import type { Collection, CollectionInput } from '#/types/collection'
 
 const collectionsSearchSchema = z.object({
-  create: z.literal('1').optional(),
+  create: z.literal(1).optional(),
 })
 
 export const Route = createFileRoute('/dashboard/collections')({
@@ -69,7 +69,7 @@ function CollectionsPage() {
   const selectMutation = useSelectCollectionMutation()
 
   useEffect(() => {
-    if (search.create !== '1') return
+    if (search.create !== 1) return
     setEditingCollection(undefined)
     setFormOpen(true)
     void navigate({
@@ -270,8 +270,8 @@ function CollectionsPage() {
           {productsQuery.isError ? (
             <div className="flex flex-col gap-2 rounded-lg border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
               <span>
-                Product counts could not be loaded. Assignment details may be
-                incomplete.
+                Product counts could not be loaded.{' '}
+                {getErrorMessage(productsQuery.error)}
               </span>
               <Button
                 variant="ghost"

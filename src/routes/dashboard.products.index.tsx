@@ -317,7 +317,7 @@ function ProductsPage() {
               onDelete={setDeleteTarget}
               pendingProductId={pendingProductId}
             />
-            {total > 0 ? (
+            {totalPages > 1 ? (
               <Pagination
                 page={currentPage}
                 totalPages={totalPages}
